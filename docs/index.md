@@ -25,6 +25,7 @@ features:
 # 文章列表
 - [Java面试八股](/java-interview)
 - [项目介绍](/project-intro)
+- [项目设置与运行说明](/project-setup-run)
 
 # 欢迎来到我的博客
 这里记录学习笔记、代码实战、AI 技术分享。
