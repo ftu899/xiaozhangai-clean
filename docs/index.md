@@ -23,8 +23,8 @@ features:
 ---
 
 # 文章列表
-- [Java 后端面试八股文](/java-interview)
-- [AI 旅游助手项目介绍](/project-intro)
+- [Java面试八股](/java-interview)
+- [项目介绍](/project-intro)
 
 # 欢迎来到我的博客
 这里记录学习笔记、代码实战、AI 技术分享。
