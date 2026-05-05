@@ -12,7 +12,9 @@ hero:
     - theme: alt
       text: 项目介绍
       link: /project-intro
-
+    - theme: alt
+      text: 项目设置与运行说明
+      link: /project-setup-run
 features:
   - title: 代码分享
     details: 分享 Python、Java、后端开发实战代码
