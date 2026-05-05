@@ -23,5 +23,9 @@ features:
     details: 基于 GitHub Pages 全自动部署
 ---
 
+# 最新文章
+
+- [Java 后端面试八股文（核心知识点整理）](/java-interview) — 涵盖基础、集合、多线程、JVM、Spring、MySQL、Redis 等高频考点
+
 # 欢迎来到我的博客
 这里会记录学习笔记、代码实战、AI 技术分享。
