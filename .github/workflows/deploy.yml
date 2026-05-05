@@ -21,17 +21,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'npm'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Clean install
+        run: npm ci
 
-      - name: Build VitePress
-        run: npm run build
+      - name: Build with full path
+        run: node_modules/.bin/vitepress build docs --base /xiaozhangai/
 
-      - name: Upload Pages artifact
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist
 
-      - name: Deploy to GitHub Pages
+      - name: Deploy
         uses: actions/deploy-pages@v4
