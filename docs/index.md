@@ -7,11 +7,8 @@ hero:
   tagline: 从后端思维出发，探索 AI 时代的无限可能
   actions:
     - theme: brand
-      text: 开始阅读
-      link: /guide
-    - theme: alt
-      text: 查看代码
-      link: /markdown-examples
+      text: Java八股文
+      link: /java-eight-part
 
 features:
   - title: 代码分享
@@ -23,7 +20,7 @@ features:
 ---
 
 # 最新文章
-- [Java 后端面试八股文（核心知识点整理）](/java-interview)
+- [Java 后端面试八股文](java-interview)
 
 # 欢迎来到我的博客
-这里会记录学习笔记、代码实战、AI 技术分享。
+这里记录学习笔记、代码实战、AI 技术分享。
