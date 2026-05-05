@@ -8,7 +8,7 @@ hero:
   actions:
     - theme: brand
       text: Java八股文
-      link: /java-eight-part
+      link: /java-interview  # 这里改成和文件名一样！
 
 features:
   - title: 代码分享
@@ -20,7 +20,7 @@ features:
 ---
 
 # 最新文章
-- [Java 后端面试八股文](java-interview)
+- [Java 后端面试八股文](/java-interview)
 
 # 欢迎来到我的博客
 这里记录学习笔记、代码实战、AI 技术分享。
