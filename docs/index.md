@@ -8,7 +8,10 @@ hero:
   actions:
     - theme: brand
       text: Java八股文
-      link: /java-interview  # 这里改成和文件名一样！
+      link: /java-interview
+    - theme: alt
+      text: 项目介绍
+      link: /project-intro
 
 features:
   - title: 代码分享
@@ -19,8 +22,9 @@ features:
     details: 基于 GitHub Pages 全自动部署
 ---
 
-# 最新文章
+# 文章列表
 - [Java 后端面试八股文](/java-interview)
+- [AI 旅游助手项目介绍](/project-intro)
 
 # 欢迎来到我的博客
 这里记录学习笔记、代码实战、AI 技术分享。

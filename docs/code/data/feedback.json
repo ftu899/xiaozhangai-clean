@@ -1,0 +1,15 @@
+[
+  {
+    "timestamp": "2026-05-05T20:14:49.267222",
+    "agent": "spot",
+    "rating": 5,
+    "comment": "用户评分 5 星",
+    "context": {
+      "origin": "沈阳",
+      "destination": "青岛",
+      "trip_days": 3,
+      "attractions": [],
+      "custom_spots": []
+    }
+  }
+]
