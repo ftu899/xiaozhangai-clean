@@ -17,6 +17,8 @@ def run(user_tags: dict, context: dict) -> str:
     destination = context.get("destination", "目的地")
     trip_days = context.get("trip_days", 3)
     custom_spots = context.get("custom_spots", [])
+    start_date = context.get("start_date", "未指定")
+    end_date = context.get("end_date", "未指定")
 
     tags_summary = _format_tags(user_tags)
 
@@ -26,7 +28,7 @@ def run(user_tags: dict, context: dict) -> str:
 
     user_message = (
         f"目的地：{destination}\n"
-        f"计划天数：{trip_days} 天\n"
+        f"出行日期：{start_date} 至 {end_date}（共 {trip_days} 天）\n"
         f"{spots_str}"
         f"用户标签：\n{tags_summary}\n"
         f"请提供按天优化的景点游玩路线，包括拍照点和错峰建议。"

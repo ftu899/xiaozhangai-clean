@@ -38,8 +38,11 @@ def run(user_tags: dict, context: dict) -> str:
             weather_summary += f"  {f['date']}：{', '.join(f['descriptions'])}，{f['temp_min']}°C ~ {f['temp_max']}°C\n"
 
     tags_summary = _format_tags(user_tags)
+    start_date = context.get("start_date", "未指定")
+    end_date = context.get("end_date", "未指定")
     user_message = (
         f"{weather_summary}\n"
+        f"旅行日期：{start_date} 至 {end_date}\n"
         f"用户标签：\n{tags_summary}\n"
         f"旅行目的地：{city}\n"
         f"请给出穿衣建议、工具建议和恶劣天气应对方案。"

@@ -16,12 +16,14 @@ def run(user_tags: dict, context: dict) -> str:
     origin = context.get("origin", "出发地")
     destination = context.get("destination", "目的地")
     trip_days = context.get("trip_days", 3)
+    start_date = context.get("start_date", "未指定")
+    end_date = context.get("end_date", "未指定")
 
     tags_summary = _format_tags(user_tags)
     user_message = (
         f"出发地：{origin}\n"
         f"目的地：{destination}\n"
-        f"计划天数：{trip_days} 天\n"
+        f"出行日期：{start_date} 至 {end_date}（共 {trip_days} 天）\n"
         f"用户标签：\n{tags_summary}\n"
         f"请提供跨城交通和同城交通的详细规划方案。"
     )

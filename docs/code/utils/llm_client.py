@@ -2,6 +2,7 @@
 
 import os
 import json
+import time
 import requests
 from dotenv import load_dotenv
 
@@ -21,6 +22,9 @@ else:
     API_KEY = ""
     BASE_URL = ""
     MODEL = ""
+
+MAX_RETRIES = 2
+RETRY_DELAY = 2  # seconds
 
 
 def call_llm(system_prompt: str, user_message: str, temperature: float = 0.7) -> str:
@@ -49,12 +53,35 @@ def _call_deepseek(system_prompt: str, user_message: str, temperature: float) ->
         ],
         "temperature": temperature,
     }
-    try:
-        resp = requests.post(f"{BASE_URL}/v1/chat/completions", headers=headers, json=payload, timeout=30)
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
-    except Exception as e:
-        return f"[LLM调用失败] {e}"
+
+    last_error = ""
+    for attempt in range(1 + MAX_RETRIES):
+        try:
+            resp = requests.post(
+                f"{BASE_URL}/v1/chat/completions",
+                headers=headers,
+                json=payload,
+                timeout=60,
+            )
+            if resp.status_code < 500:
+                resp.raise_for_status()
+                return resp.json()["choices"][0]["message"]["content"]
+            # 5xx: server error, retry
+            last_error = f"服务器错误 ({resp.status_code})"
+        except requests.HTTPError:
+            # 4xx errors, don't retry
+            return f"[LLM调用失败] 请求参数有误，请检查 API Key 或模型配置"
+        except requests.ConnectionError:
+            last_error = "网络连接失败，无法访问 API 服务"
+        except requests.Timeout:
+            last_error = "请求超时，API 服务响应过慢"
+        except Exception as e:
+            last_error = f"未知错误"
+
+        if attempt < MAX_RETRIES:
+            time.sleep(RETRY_DELAY)
+
+    return f"[LLM调用失败] {last_error}，已重试 {MAX_RETRIES} 次"
 
 
 def _call_claude(system_prompt: str, user_message: str, temperature: float) -> str:
@@ -70,12 +97,33 @@ def _call_claude(system_prompt: str, user_message: str, temperature: float) -> s
         "messages": [{"role": "user", "content": user_message}],
         "temperature": temperature,
     }
-    try:
-        resp = requests.post(f"{BASE_URL}/v1/messages", headers=headers, json=payload, timeout=30)
-        resp.raise_for_status()
-        return resp.json()["content"][0]["text"]
-    except Exception as e:
-        return f"[LLM调用失败] {e}"
+
+    last_error = ""
+    for attempt in range(1 + MAX_RETRIES):
+        try:
+            resp = requests.post(
+                f"{BASE_URL}/v1/messages",
+                headers=headers,
+                json=payload,
+                timeout=60,
+            )
+            if resp.status_code < 500:
+                resp.raise_for_status()
+                return resp.json()["content"][0]["text"]
+            last_error = f"服务器错误 ({resp.status_code})"
+        except requests.HTTPError:
+            return f"[LLM调用失败] 请求参数有误，请检查 API Key 或模型配置"
+        except requests.ConnectionError:
+            last_error = "网络连接失败，无法访问 API 服务"
+        except requests.Timeout:
+            last_error = "请求超时，API 服务响应过慢"
+        except Exception as e:
+            last_error = "未知错误"
+
+        if attempt < MAX_RETRIES:
+            time.sleep(RETRY_DELAY)
+
+    return f"[LLM调用失败] {last_error}，已重试 {MAX_RETRIES} 次"
 
 
 def _mock_response(system_prompt: str, user_message: str) -> str:

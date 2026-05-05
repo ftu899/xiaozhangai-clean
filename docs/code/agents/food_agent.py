@@ -17,15 +17,18 @@ SYSTEM_PROMPT = """你是一个专业的美食推荐顾问。根据用户需求�
 def run(user_tags: dict, context: dict) -> str:
     destination = context.get("destination", "目的地")
     attractions = context.get("attractions", [])
+    start_date = context.get("start_date", "未指定")
+    end_date = context.get("end_date", "未指定")
 
     tags_summary = _format_tags(user_tags)
     attractions_str = ", ".join(attractions) if attractions else "主要景点区域"
 
     user_message = (
         f"目的地：{destination}\n"
+        f"出行日期：{start_date} 至 {end_date}\n"
         f"游玩景点：{attractions_str}\n"
         f"用户标签：\n{tags_summary}\n"
-        f"请推荐各景点周边的特色美食和避坑建议。"
+        f"请推荐各景点周边的特色美食和避坑建议（考虑当季时令美食）。"
     )
 
     return call_llm(SYSTEM_PROMPT, user_message)

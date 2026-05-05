@@ -5,7 +5,8 @@ Entry point: streamlit run main.py
 
 import streamlit as st
 import json
-from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, date, timedelta
 
 from config.tags import ALL_TAG_CATEGORIES
 from utils.data_utils import load_json, save_json
@@ -34,6 +35,11 @@ if "trip_plan" not in st.session_state:
     st.session_state.trip_plan = trip_data.get("current_trip", {})
     st.session_state.saved_trips = trip_data.get("saved_trips", [])
     st.session_state.favorites = trip_data.get("favorites", [])
+
+if "start_date" not in st.session_state:
+    st.session_state.start_date = date.today() + timedelta(days=1)
+if "end_date" not in st.session_state:
+    st.session_state.end_date = date.today() + timedelta(days=4)
 
 if "generated_results" not in st.session_state:
     st.session_state.generated_results = {}
@@ -64,10 +70,19 @@ AGENT_ORDER = ["weather", "traffic", "hotel", "spot", "food"]
 
 # ─── Build context from session state ────────────────────────────────────────
 def build_context() -> dict:
+    start = st.session_state.get("start_date", date.today() + timedelta(days=1))
+    end = st.session_state.get("end_date", date.today() + timedelta(days=4))
+    if isinstance(start, date):
+        start = start.isoformat()
+    if isinstance(end, date):
+        end = end.isoformat()
+    trip_days = st.session_state.get("trip_days", 3)
     return {
         "origin": st.session_state.get("origin", ""),
         "destination": st.session_state.get("destination", ""),
-        "trip_days": st.session_state.get("trip_days", 3),
+        "start_date": start,
+        "end_date": end,
+        "trip_days": trip_days,
         "attractions": st.session_state.get("attractions", []),
         "custom_spots": st.session_state.get("custom_spots", []),
     }
@@ -108,7 +123,7 @@ for idx, (category, tags_dict) in enumerate(ALL_TAG_CATEGORIES.items()):
 st.divider()
 st.subheader("🗺️ 旅行信息")
 
-info_col1, info_col2, info_col3 = st.columns(3)
+info_col1, info_col2, info_col3, info_col4 = st.columns(4)
 
 with info_col1:
     origin = st.text_input(
@@ -131,13 +146,27 @@ with info_col2:
         st.session_state.destination = destination
 
 with info_col3:
-    trip_days = st.number_input(
-        "📅 旅行天数",
-        min_value=1, max_value=30,
-        value=st.session_state.get("trip_days", 3),
-        key="days_input",
+    start_date = st.date_input(
+        "📅 出发日期",
+        value=st.session_state.get("start_date", date.today() + timedelta(days=1)),
+        min_value=date.today(),
+        key="start_date_input",
     )
-    st.session_state.trip_days = trip_days
+    st.session_state.start_date = start_date
+
+with info_col4:
+    end_date = st.date_input(
+        "📅 返回日期",
+        value=st.session_state.get("end_date", date.today() + timedelta(days=4)),
+        min_value=start_date,
+        key="end_date_input",
+    )
+    st.session_state.end_date = end_date
+
+# Auto-compute trip days
+trip_days = max(1, (end_date - start_date).days)
+st.session_state.trip_days = trip_days
+st.caption(f"📍 共计 **{trip_days}** 天行程")
 
 custom_spots = st.text_area(
     "📍 想去哪些景点 / 有什么特殊需求（一行一个，可选）",
@@ -165,18 +194,27 @@ with gen_col2:
             progress_text = "正在为您生成个性化旅游方案..."
             progress_bar = st.progress(0, text=progress_text)
 
-            for i, agent_key in enumerate(AGENT_ORDER):
-                icon, name = AGENT_META[agent_key]
-                progress_bar.progress(
-                    (i) / len(AGENT_ORDER),
-                    text=f"{progress_text} ({i+1}/{len(AGENT_ORDER)} {icon} {name})"
-                )
-                try:
-                    results[agent_key] = AGENT_RUNNERS[agent_key](tags, context)
-                except Exception as e:
-                    results[agent_key] = f"⚠️ 生成失败：{e}"
+            with ThreadPoolExecutor(max_workers=5) as executor:
+                future_to_agent = {
+                    executor.submit(AGENT_RUNNERS[agent_key], tags, context): agent_key
+                    for agent_key in AGENT_ORDER
+                }
 
-            progress_bar.progress(1.0, text="✅ 生成完成！")
+                completed = 0
+                for future in as_completed(future_to_agent):
+                    agent_key = future_to_agent[future]
+                    completed += 1
+                    icon, name = AGENT_META[agent_key]
+                    progress_bar.progress(
+                        completed / len(AGENT_ORDER),
+                        text=f"✅ {icon} {name} 完成 ({completed}/{len(AGENT_ORDER)})",
+                    )
+                    try:
+                        results[agent_key] = future.result()
+                    except Exception as e:
+                        results[agent_key] = f"⚠️ 生成失败：{e}"
+
+            progress_bar.progress(1.0, text="✅ 全部生成完成！")
             st.session_state.generated_results = results
 
             # Build trip plan for save/export
@@ -189,6 +227,8 @@ with gen_col2:
                 "created_at": datetime.now().isoformat(),
                 "origin": context["origin"],
                 "destination": context["destination"],
+                "start_date": context["start_date"],
+                "end_date": context["end_date"],
                 "days": context["trip_days"],
                 "tags": tags,
                 "content": full_text,
@@ -345,8 +385,18 @@ with st.sidebar:
     with tab1:
         if st.session_state.saved_trips:
             for idx, trip in enumerate(st.session_state.saved_trips):
-                with st.expander(f"📌 {trip.get('destination', '未知')} — {trip.get('created_at', '')[:10]}"):
-                    st.markdown(trip.get("content", "（空）")[:300])
+                dest = trip.get('destination', '未知')
+                sd = trip.get('start_date', '')[:10]
+                ed = trip.get('end_date', '')[:10]
+                title = f"📌 {dest}"
+                if sd and ed:
+                    title += f" ({sd} → {ed})"
+                else:
+                    title += f" — {trip.get('created_at', '')[:10]}"
+                with st.expander(title):
+                    # Show full trip content, not just first 300 chars
+                    content = trip.get("content", "（空）")
+                    st.markdown(content)
                     if st.button("🗑️ 删除", key=f"del_trip_{idx}"):
                         st.session_state.saved_trips.pop(idx)
                         save_json("trip_plan.json", {

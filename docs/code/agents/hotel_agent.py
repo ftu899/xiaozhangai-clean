@@ -16,12 +16,15 @@ SYSTEM_PROMPT = """你是一个专业的住宿推荐顾问。根据用户需求�
 def run(user_tags: dict, context: dict) -> str:
     destination = context.get("destination", "目的地")
     attractions = context.get("attractions", ["主要景点"])
+    start_date = context.get("start_date", "未指定")
+    end_date = context.get("end_date", "未指定")
 
     tags_summary = _format_tags(user_tags)
     attractions_str = ", ".join(attractions) if isinstance(attractions, list) else attractions
 
     user_message = (
         f"目的地：{destination}\n"
+        f"入住日期：{start_date} 至 {end_date}\n"
         f"计划游玩的景点：{attractions_str}\n"
         f"用户标签：\n{tags_summary}\n"
         f"请推荐适合的住宿区域和类型，并给出避坑提醒。"

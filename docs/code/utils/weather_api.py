@@ -47,11 +47,16 @@ def get_weather(city: str) -> dict:
             "forecast": _parse_forecast(forecast_data),
         }
     except requests.HTTPError as e:
-        if e.response is not None and e.response.status_code in (401, 403):
+        status = e.response.status_code if e.response is not None else 0
+        if status in (401, 403, 404):
             return _mock_weather(city)
-        return {"error": str(e), "city": city}
+        return {"error": f"天气服务暂时不可用 ({status})", "city": city}
+    except requests.ConnectionError:
+        return {"error": "无法连接天气服务，请检查网络", "city": city}
+    except requests.Timeout:
+        return {"error": "天气服务请求超时", "city": city}
     except Exception as e:
-        return {"error": str(e), "city": city}
+        return {"error": "天气查询异常，已使用演示数据", "city": city}
 
 
 def _parse_forecast(data: dict) -> list:
