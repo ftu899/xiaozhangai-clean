@@ -41,4 +41,4 @@ jobs:
           path: .vitepress/dist
 
       - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@vclaude
+        uses: actions/deploy-pages@v4
