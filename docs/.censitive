@@ -1,3 +1,32 @@
-.env:.*_KEY,.*_token,.*_password
-.md:.*_KEY,.*_token,.*_password
-*.js:apiKey,secret
+# ==============================
+# 终极敏感信息屏蔽配置
+# 支持：env / js / ts / vue / html / json / yaml / md
+# 自动屏蔽：API Key、Token、密码、数据库链接
+# ==============================
+
+# 环境配置文件
+.env:*KEY,*SECRET,*TOKEN,password,pass,secret,apikey
+.env.local:*KEY,*SECRET,*TOKEN,password,pass,secret
+.env.production:*KEY,*SECRET,*TOKEN,password,pass,secret
+
+# 代码文件
+*.js:apiKey,API_KEY,SECRET,TOKEN,password,pass,token
+*.ts:apiKey,API_KEY,SECRET,TOKEN,password,pass,token
+*.vue:apiKey,API_KEY,SECRET,TOKEN,password,pass,token
+*.jsx:apiKey,API_KEY,SECRET,TOKEN,password,pass
+
+# 配置文件
+*.json:apiKey,API_KEY,SECRET,TOKEN,password
+*.yaml:apiKey,API_KEY,SECRET,TOKEN,password
+*.yml:apiKey,API_KEY,SECRET,TOKEN,password
+
+# HTML
+*.html:apiKey,apikey,data-api-key,secret
+
+# MARKDOWN 文件（你要的！）
+*.md:API_KEY,apiKey,SECRET,TOKEN,token,password,pass,KEY,secret,sk-live,sk_test,pk_live
+*.md:mysql://,postgres://,mongodb://,redis://,http://*,https://*
+
+# 全局数据库链接屏蔽
+*:mysql://,postgres://,mongodb://,redis://
+*:DATABASE_URL,DB_URL,connectionString

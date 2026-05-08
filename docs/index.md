@@ -15,6 +15,10 @@ hero:
     - theme: alt
       text: 项目设置与运行说明
       link: /project-setup-run
+    - theme: alt
+      text: 无敏感信息仓库
+      link: /new-git
+  
 features:
   - title: 代码分享
     details: 分享 Python、Java、后端开发实战代码
@@ -28,6 +32,7 @@ features:
 - [Java面试八股](/java-interview)
 - [项目介绍](/project-intro)
 - [项目设置与运行说明](/project-setup-run)
+- [无敏感信息仓库](/new-git)
 
 # 欢迎来到我的博客
 这里记录学习笔记、代码实战、AI 技术分享。
