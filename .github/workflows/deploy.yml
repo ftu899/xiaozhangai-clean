@@ -29,14 +29,15 @@ jobs:
       - name: Clean install
         run: npm ci
 
-      - name: Build with full path
-        run: node_modules/.bin/vitepress build docs --base /xiaozhangai-clean/
+      # 关键修复：路径正确！
+      - name: Build VitePress
+        run: npm run build -- --base /xiaozhangai-clean/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist
 
-      - name: Deploy
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
