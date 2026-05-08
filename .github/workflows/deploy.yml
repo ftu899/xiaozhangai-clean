@@ -30,7 +30,7 @@ jobs:
         run: npm ci
 
       - name: Build with full path
-        run: node_modules/.bin/vitepress build docs --base /xiaozhangai/
+        run: node_modules/.bin/vitepress build docs --base /xiaozhangai-clean/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
